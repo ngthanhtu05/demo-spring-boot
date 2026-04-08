@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Đặt Vé Xem Phim</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { font-family: Arial; display: flex; justify-content: center; margin-top: 100px; background: #f4f4f9;}
+        .card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); text-align: center;}
+        button { background: #e50914; color: white; border: none; padding: 10px 20px; font-size: 16px; border-radius: 5px; cursor: pointer; margin-top: 15px;}
+        button:hover { background: #b20710; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Phim: Kẻ Trộm Giấc Mơ</h2>
+    <p>Rạp: CGV Center | Ghế: F7, F8</p>
+    <p>Tổng tiền: 200,000 VNĐ</p>
+    <button id="payButton" onclick="handlePayment()">Xác nhận thanh toán</button>
+</div>
+
+<script>
+        async function handlePayment() {
+            const btn = document.getElementById("payButton");
+            btn.innerText = "Đang xử lý...";
+            btn.disabled = true;
+
+            try {
+                // Gọi xuống API Spring Boot đang chạy ở cổng 8080
+                const response = await axios.post('http://localhost:8080/api/v1/tickets/book');
+
+                // Nếu code chạy xuống đây tức là thành công (Status 200)
+                Swal.fire('Thành công!', response.data, 'success');
+
+            } catch (error) {
+                // Nếu lỗi (Status 400), nhảy vào đây
+                if (error.response && error.response.data) {
+                    const backendData = error.response.data;
+
+                    // Hiện popup lỗi lấy trực tiếp message từ Spring Boot
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Giao dịch thất bại',
+                        text: backendData.message, // "Số dư trong tài khoản không đủ..."
+                        footer: `Mã lỗi: ${backendData.errorCode}`
+                    });
+
+                    console.log("Cục JSON nhận được từ Backend:", backendData);
+                } else {
+                    Swal.fire('Lỗi', 'Không thể kết nối đến máy chủ.', 'error');
+                }
+            } finally {
+                btn.innerText = "Xác nhận thanh toán";
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
